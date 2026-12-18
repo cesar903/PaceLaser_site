@@ -1,0 +1,18 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[[redirects]]
+  from = "/api/pedidos"
+  to = "/.netlify/functions/orders/public-orders"
+  status = 200
+
+[[redirects]]
+  from = "/api/operador/*"
+  to = "/.netlify/functions/orders/operator/:splat"
+  status = 200
+

@@ -1,0 +1,12 @@
+{
+  "name": "pacelaser",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node --env-file=.env server.cjs",
+    "build": "node build.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

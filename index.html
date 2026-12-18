@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PaceLaser | Medalhas de corrida</title>
+<script>
+try {
+  document.documentElement.dataset.theme = localStorage.getItem('pacelaser-theme') === 'light' ? 'light' : 'dark';
+} catch {
+  document.documentElement.dataset.theme = 'dark';
+}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#0d0b12;--panel:#17141e;--edge:#30283b;--text:#f9f6ff;--muted:#bcb1c9;--purple:#c9a6ff;--action:#9801ee;--deep:#530995;--plum:#18091e;--green:#a9e6c1;--radius:20px;font-family:Inter,Manrope,system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);line-height:1.5}button,input{font:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.48}button:focus-visible,input:focus-visible{outline:3px solid var(--purple);outline-offset:3px}[hidden]{display:none!important}
+header{background:#100d17;border-bottom:1px solid var(--edge)}.top,main{max-width:1184px;margin:auto;padding-inline:32px}.top{height:76px;display:flex;align-items:center;justify-content:space-between}.brand{font-family:Sora,Montserrat,system-ui,sans-serif;font-size:21px;font-weight:850;letter-spacing:-.05em}.brand span{color:var(--purple)}.context{font-size:.8rem;color:var(--muted);font-weight:650}
+main{padding-top:48px;padding-bottom:48px}.heading{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:24px}.heading p{margin:9px 0 0}.heading h1,h2{font-family:Sora,Montserrat,system-ui,sans-serif;letter-spacing:-.04em;margin:0}.heading h1{font-size:clamp(2rem,5.5vw,3.6rem);line-height:1.02}.muted,.helper,.meta,.empty,.count{color:var(--muted)}
+.card{min-width:0;border:1px solid var(--edge);border-radius:var(--radius);background:var(--panel);padding:23px}.card h2{font-size:1.2rem;line-height:1.2}.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px 13px}.full{grid-column:1/-1}
+label{display:block;font-size:.86rem;font-weight:700}input{display:block;margin-top:6px;width:100%;min-height:48px;border:1px solid #494057;border-radius:11px;background:#110e18;color:var(--text);padding:11px 12px}input::placeholder{color:#a99ab7}.helper{font-size:.83rem;margin:10px 0 0}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}form .actions{margin-top:18px}
+button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-height:44px;background:var(--action);color:white;font-size:.9rem;font-weight:760;transition:background .15s ease}button:not(:disabled):hover{background:#7900c0}.secondary{background:#221a2f;border-color:#4a3b59}.secondary:not(:disabled):hover{background:#332242}.quiet{background:transparent;color:var(--muted);padding-inline:10px}.quiet:not(:disabled):hover{background:#261a32;color:white}.wide{width:100%}
+.public-layout{display:grid;grid-template-columns:1fr minmax(320px, .82fr);align-items:stretch;gap:20px}.public-layout .heading{position:relative;z-index:1;margin:0;align-items:start}.hero{position:relative;overflow:hidden;min-height:396px;display:flex;flex-direction:column;justify-content:end;background:linear-gradient(135deg,#20102d 0%,#18091e 52%,#100c16 100%);border-color:#40264e;padding:31px}.hero .heading p{max-width:32ch;color:#ddd0e6}.hero-shape{position:absolute;top:-170px;right:-160px;width:510px;height:510px;border-radius:50%;border:1px solid #a94ded;box-shadow:0 0 0 32px #9801ee1d,0 0 0 65px #9801ee13,0 0 0 99px #9801ee0d;pointer-events:none}.hero-shape::before{content:"";position:absolute;inset:29px;border-radius:50%;background:radial-gradient(circle at 38% 60%,#9801ee65,transparent 62%);border:1px solid #a94ded56}.hero-shape::after{content:"";position:absolute;inset:63px;border:1px solid #963bd877;border-radius:50%}
+.public-form{display:grid;align-content:center;gap:12px}.public-form form,.public-form .done{height:100%;display:grid;align-content:center}.public-form .card{padding:30px}.public-form .actions button{min-height:50px}.public-form .notice{padding:9px 12px;border-radius:9px;background:#3c1825}
+.notice{margin:0 0 12px;color:var(--green);font-size:.9rem}.notice:empty{display:none}.notice.error{color:#ffbec7}.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(285px,1fr);gap:16px;align-items:start}.right{display:grid;gap:14px}#metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric{padding:14px 16px;border-radius:14px;border:1px solid var(--edge);background:#15111e;color:var(--muted);font-size:.8rem}.metric strong{display:block;font-size:1.38rem;color:var(--text);line-height:1.3;font-variant-numeric:tabular-nums}.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:15px}.count{font-size:.8rem}#search{margin:0 0 13px}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--edge)}.row:last-child{padding-bottom:0}.row strong{display:block;overflow-wrap:anywhere;line-height:1.25}.meta{font-size:.82rem;font-variant-numeric:tabular-nums}.row .actions{gap:4px;flex-wrap:nowrap}.row button:last-child{min-width:67px}.active{border-color:#a568da;background:#20132d}.active h2{color:var(--purple)}.medal{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #463253;background:#120c1c;border-radius:11px;padding:14px;margin:15px 0 0;font:650 .93rem/1.65 system-ui,sans-serif}.active .actions{margin-top:10px}.empty{padding:12px 0;margin:0}#editor form h2{margin-bottom:16px}.done{text-align:left}.done>p{margin:6px 0 18px}.done>#another{margin-top:12px}.pix{margin:0;padding:14px;border:1px solid var(--edge);border-radius:12px;background:#110e18}.pix input{font-family:ui-monospace,monospace;font-size:.84rem}.pix button{margin-top:10px}.login-view{max-width:540px}.login-view #login{padding:25px}.login-view #login button{min-width:108px}
+@media(max-width:780px){.top,main{padding-inline:19px}.top{height:60px}main{padding-top:26px}.public-layout{grid-template-columns:1fr;gap:12px}.hero{min-height:200px;padding:21px}.hero-shape{width:338px;height:338px;top:-152px;right:-103px}.public-form .card{padding:20px}.layout{grid-template-columns:1fr}.right{grid-row:1}.card{padding:18px}.heading{align-items:start}.heading h1{max-width:17ch}.row .actions{gap:2px}}
+@media(max-width:380px){.top,main{padding-inline:12px}.metric{padding:10px}.context{font-size:.73rem}.fields{gap:12px 8px}.heading{gap:8px}.heading button{padding:8px}.row button{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+.header-actions{display:flex;align-items:center;gap:13px}
+.theme-toggle{min-height:36px;padding:6px 11px;white-space:nowrap;font-size:.78rem}
+.brand{display:block}.brand-crop.brand-light{display:none}
+.brand-crop{position:relative;display:block;overflow:hidden}
+.brand-crop img{position:absolute;display:block;max-width:none;height:auto}
+.brand-dark{width:92px;aspect-ratio:990 / 516}
+.brand-dark img{width:129.3%;left:-14.55%;top:-67.4%}
+.brand-light{width:clamp(124px,20vw,172px);aspect-ratio:1850 / 250}
+.brand-light img{width:110.7%;left:-5.95%;top:-85.2%}
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f3fa;--panel:#ffffff;--edge:#e0d7e8;--text:#18091e;--muted:#604e69;--purple:#530995;--action:#650bb0;--green:#23643d}
+[data-theme="light"] header{background:#fcfcfc}
+[data-theme="dark"] header{background:#000}
+[data-theme="light"] .brand-dark{display:none}
+[data-theme="light"] .brand-light{display:block}
+[data-theme="light"] input,[data-theme="light"] .pix,[data-theme="light"] .medal{background:#faf7fd;border-color:#d5c7e1}
+[data-theme="light"] input::placeholder{color:#776581}
+[data-theme="light"] .secondary{color:#530995;background:#f3eafb;border-color:#e1d1ef}
+[data-theme="light"] .secondary:not(:disabled):hover{background:#e8d9f5}
+[data-theme="light"] .quiet:not(:disabled):hover{background:#eee5f5;color:#530995}
+[data-theme="light"] .hero{background:linear-gradient(135deg,#f0e0ff,#fff 75%);border-color:#e1d1ef}
+[data-theme="light"] .hero .heading p{color:var(--muted)}
+[data-theme="light"] .hero-shape{border-color:#ae72dc}
+[data-theme="light"] .hero-shape::before{background:radial-gradient(circle at 38% 60%,#9801ee18,transparent 62%)}
+[data-theme="light"] .hero-shape::after{border-color:#a96cce60}
+[data-theme="light"] .metric{background:#fff}
+[data-theme="light"] .active{background:#f8f0ff;border-color:#a568da}
+[data-theme="light"] .notice.error{color:#951b37}
+[data-theme="light"] .public-form .notice{background:#fce9ee}
+@media(max-width:500px){.header-actions{gap:7px}.header-actions .context{display:none}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">
+  <span class="brand-crop brand-dark"><img src="/assets/pacelaser-dark.webp" alt="PaceLaser"></span>
+  <span class="brand-crop brand-light"><img src="/assets/pacelaser-light.webp" alt="PaceLaser"></span>
+</div>
+<div class="header-actions"><span class="context" id="context">Medalhas de corrida</span><button type="button" class="secondary theme-toggle" id="theme-toggle" aria-label="Ativar modo claro">Modo claro</button></div></div></header>
+<main id="main">
+<div id="public-layout" class="public-layout">
+<section id="hero" class="card hero"><div class="hero-shape" aria-hidden="true"></div></section>
+<div class="heading" id="page-heading"><div><h1 id="title">Personalize sua medalha</h1><p class="muted" id="intro">Informe os dados que você quer gravar.</p></div><button class="secondary" id="new" hidden>Novo pedido</button></div>
+<div class="public-form" id="public-form"><p class="notice" id="notice" role="status"></p>
+<form id="login" class="card" hidden>
+<label>Senha do operador<input name="password" type="password" autocomplete="current-password" required></label>
+<div class="actions"><button>Entrar</button></div>
+</form>
+<form id="entry" class="card">
+<h2 id="form-title" hidden>Novo pedido</h2>
+<div class="fields">
+<label class="full">Nome para gravar<input name="name" autocomplete="name" required maxlength="60" placeholder="Ex.: Ana Souza"></label>
+<label>Número de peito<input name="bib" inputmode="numeric" pattern="[0-9]{1,8}" required maxlength="8" placeholder="Ex.: 042"></label>
+<label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" placeholder="Ex.: 42:18"></label>
+</div>
+<p class="helper">Use minutos e segundos ou horas, minutos e segundos.</p>
+<div class="actions"><button class="wide" id="submit">Enviar para gravação</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
+</form>
+<section class="card done" id="success" hidden>
+<h2>Pedido recebido</h2>
+<p class="muted" id="receipt"></p>
+<div class="pix">
+<label>Chave Pix<input id="pix-key" readonly spellcheck="false"></label>
+<p class="helper" id="pix-help"></p>
+<button class="wide" id="copy-pix">Copiar chave Pix</button>
+<div class="helper" id="pix-status" role="status"></div>
+</div>
+<button class="secondary" id="another">Enviar outro pedido</button>
+</section>
+</div>
+</div>
+<div id="metrics" hidden>
+<div class="metric"><strong id="waiting-total">0</strong>Na fila</div>
+<div class="metric"><strong id="active-total">0</strong>Na bancada</div>
+<div class="metric"><strong id="done-total">0</strong>Concluídas</div>
+</div>
+<div class="layout" id="dashboard" hidden>
+<section class="card">
+<div class="section-head"><h2>Fila de gravação</h2><span class="count" id="count"></span></div>
+<input type="search" id="search" placeholder="Buscar nome ou número de peito" aria-label="Buscar nome ou número de peito">
+<div id="queue"></div>
+</section>
+<div class="right">
+<section class="card" id="active">
+<h2 id="active-title">Na bancada</h2>
+<p class="helper" id="active-empty">Clique em Laser ao lado de um pedido para preparar a medalha no EZCAD.</p>
+<div id="active-details" hidden>
+<p class="medal" id="medal"></p>
+<p class="helper">Abra seu modelo no EZCAD e confira os dados antes de gravar.</p>
+<div class="actions"><button id="finish">Concluir medalha</button><button class="secondary" id="release">Voltar à fila</button></div>
+<div class="actions"><button class="quiet" id="edit-active">Editar</button><button class="quiet" id="resend">Reenviar ao EZCAD</button><button class="quiet" id="copy">Copiar texto</button></div>
+</div>
+</section>
+<div id="editor"></div>
+</div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const themeToggle = $('theme-toggle');
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light';
+  themeToggle.textContent = light ? 'Modo escuro' : 'Modo claro';
+  themeToggle.setAttribute('aria-label', light ? 'Ativar modo escuro' : 'Ativar modo claro');
+}
+updateThemeButton();
+themeToggle.onclick = () => {
+  const theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('pacelaser-theme', theme); } catch {}
+  updateThemeButton();
+};
+const operator = location.pathname.replace(/\/$/, '') === '/operador';
+const form = $('entry');
+$('hero').append($('page-heading'));
+const fields = ['name', 'bib', 'time'];
+let password = '';
+let editing = null;
+let queue = [];
+let active = null;
+let rendered = '';
+let refreshId = 0;
+let busy = false;
+const notify = (message, error = false) => {
+  $('notice').textContent = message;
+  $('notice').classList.toggle('error', error);
+};
+
+async function api(route, data) {
+  const response = await fetch('/api/' + route, {
+    method: data ? 'POST' : 'GET',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'application/json', ...(operator && { Authorization: 'Bearer ' + password }) },
+    body: data && JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error);
+  return result;
+}
+
+function openEditor(entry) {
+  editing = entry || null;
+  form.reset();
+  if (entry) for (const field of fields) form.elements[field].value = entry[field];
+  $('form-title').textContent = entry ? 'Editar pedido' : 'Novo pedido';
+  $('submit').textContent = entry ? 'Salvar alterações' : 'Adicionar à fila';
+  form.hidden = false;
+  form.elements.name.focus();
+}
+
+function closeEditor() {
+  form.reset();
+  form.hidden = true;
+  editing = null;
+}
+
+function actionButton(label, className, callback, disabled = false) {
+  const button = document.createElement('button');
+  button.textContent = label;
+  button.className = className;
+  button.disabled = disabled;
+  button.onclick = callback;
+  return button;
+}
+
+const fold = value => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+function render() {
+  const search = fold($('search').value.trim());
+  const signature = JSON.stringify([queue, search, busy]);
+  if (signature === rendered) return;
+  rendered = signature;
+  active = queue.find(entry => entry.status === 'ready') || null;
+  const waiting = queue.filter(entry => entry.status === 'waiting');
+  $('waiting-total').textContent = waiting.length;
+  $('active-total').textContent = active ? '1' : '0';
+  $('done-total').textContent = queue.filter(entry => entry.status === 'done').length;
+  $('count').textContent = waiting.length === 1 ? '1 pedido' : waiting.length + ' pedidos';
+  $('active').classList.toggle('active', Boolean(active));
+  $('active-empty').hidden = Boolean(active);
+  $('active-details').hidden = !active;
+  $('medal').textContent = active ? [active.name, 'TEMPO ' + active.time, 'PEITO ' + active.bib].join('\n') : '';
+  $('resend').disabled = $('finish').disabled = $('release').disabled = $('edit-active').disabled = busy;
+  const list = $('queue');
+  list.replaceChildren();
+  for (const entry of waiting.filter(item => fold(item.name + ' ' + item.bib).includes(search))) {
+    const row = document.createElement('article');
+    row.className = 'row';
+    const info = document.createElement('div');
+    const name = document.createElement('strong');
+    name.textContent = entry.name;
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = '#' + entry.bib + ' · ' + entry.time;
+    info.append(name, meta);
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(
+      actionButton('Editar', 'quiet', () => openEditor(entry), busy),
+      actionButton('Laser', '', () => act(entry.id, 'prepare', 'Pedido enviado ao arquivo do EZCAD.'), busy || Boolean(active))
+    );
+    row.append(info, actions);
+    list.append(row);
+  }
+  if (!list.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = search ? 'Nenhum pedido encontrado.' : 'Nenhum pedido na fila.';
+    list.append(empty);
+  }
+}
+
+async function refresh() {
+  const id = ++refreshId;
+  const entries = await api('operador/fila');
+  if (id !== refreshId) return;
+  queue = entries;
+  render();
+}
+
+async function act(id, action, message) {
+  if (busy) return;
+  busy = true;
+  render();
+  try {
+    await api('operador/acao', { id, action });
+    if (editing?.id === id) closeEditor();
+    await refresh();
+    notify(message);
+  } catch (error) {
+    notify(error.message, true);
+  } finally {
+    busy = false;
+    render();
+  }
+}
+
+if (operator) {
+  $('main').classList.add('login-view');
+  $('main').prepend($('page-heading'), $('notice'), $('login'));
+  $('public-layout').hidden = true;
+  $('context').textContent = 'Painel do operador';
+  $('title').textContent = 'Operação de medalhas';
+  $('intro').textContent = 'Receba pedidos, confira os dados e envie para o EZCAD.';
+  $('editor').append(form);
+  $('form-title').hidden = $('cancel').hidden = false;
+  closeEditor();
+  $('login').hidden = false;
+  $('login').onsubmit = async event => {
+    event.preventDefault();
+    const button = $('login').querySelector('button');
+    button.disabled = true;
+    password = $('login').elements.password.value;
+    try {
+      await refresh();
+      $('login').hidden = true;
+      $('main').classList.remove('login-view');
+      $('new').hidden = $('metrics').hidden = $('dashboard').hidden = false;
+      notify('');
+      setInterval(() => {
+        if (!busy) refresh().catch(error => notify(error.message, true));
+      }, 2500);
+    } catch (error) { notify(error.message, true); }
+    finally { button.disabled = false; }
+  };
+}
+
+$('new').onclick = () => openEditor(null);
+$('cancel').onclick = closeEditor;
+$('search').oninput = render;
+$('finish').onclick = () => act(active.id, 'finish', 'Medalha concluída.');
+$('release').onclick = () => act(active.id, 'release', 'Pedido devolvido à fila.');
+$('edit-active').onclick = () => openEditor(active);
+$('resend').onclick = () => act(active.id, 'prepare', 'Arquivo do EZCAD atualizado.');
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('medal').textContent);
+    notify('Texto copiado.');
+  } catch {
+    const selection = getSelection();
+    const range = document.createRange();
+    range.selectNodeContents($('medal'));
+    selection.removeAllRanges();
+    selection.addRange(range);
+    notify('Pressione Ctrl+C para copiar o texto selecionado.');
+  }
+};
+$('copy-pix').onclick = async () => {
+  const key = $('pix-key');
+  try {
+    await navigator.clipboard.writeText(key.value);
+    $('pix-status').textContent = 'Chave Pix copiada.';
+  } catch {
+    key.focus();
+    key.select();
+    const copied = document.execCommand('copy');
+    $('pix-status').textContent = copied ? 'Chave Pix copiada.' : 'A chave está selecionada. Use a opção Copiar do seu aparelho.';
+  }
+};
+$('another').onclick = () => {
+  $('success').hidden = true;
+  form.hidden = false;
+  form.elements.name.focus();
+};
+
+const timeField = form.elements.time;
+timeField.addEventListener('blur', () => {
+  const digits = timeField.value.trim();
+  if (/^\d{3,6}$/.test(digits)) {
+    timeField.value = digits.padStart(digits.length <= 4 ? 4 : 6, '0').match(/\d{2}/g).join(':');
+  }
+});
+
+form.onsubmit = async event => {
+  event.preventDefault();
+  if (busy) return;
+  busy = true;
+  $('submit').disabled = true;
+  if (operator) render();
+  try {
+    const data = Object.fromEntries(new FormData(form));
+    if (editing) await api('operador/acao', { id: editing.id, action: 'edit', data });
+    const created = editing ? null : await api(operator ? 'operador/pedidos' : 'pedidos', data);
+    if (operator) {
+      notify(editing?.status === 'ready' ? 'Dados atualizados no arquivo do EZCAD.' : editing ? 'Correção salva.' : 'Pedido adicionado à fila.');
+      closeEditor();
+      await refresh();
+    } else {
+      $('receipt').textContent = 'Seu pedido para o número de peito ' + data.bib.trim() + ' entrou na fila de gravação.';
+      form.reset();
+      form.hidden = true;
+      $('pix-key').value = created.pix.key;
+      $('pix-help').textContent = created.pix.demo
+        ? 'Chave de demonstração. Não use para pagar.'
+        : 'Copie a chave e cole no campo Chave Pix do seu aplicativo bancário.';
+      $('pix-status').textContent = '';
+      $('success').hidden = false;
+      notify('');
+    }
+  } catch (error) { notify(error.message, true); }
+  finally {
+    busy = false;
+    $('submit').disabled = false;
+    if (operator) render();
+  }
+};
+</script>
+</body>
+</html>
