@@ -185,13 +185,13 @@ if (!cloudSite && publicPort !== 0) {
 server.listen(port, cloudSite ? '127.0.0.1' : (process.env.HOST || '0.0.0.0'), () => {
   console.log('Operador: http://localhost:' + port + '/operador');
   if (cloudSite) {
-    console.log('Corredores: ' + cloudSite.origin + '/');
+    console.log('Formulário online (Netlify): ' + cloudSite.origin + '/');
     return;
   }
   for (const addresses of Object.values(networkInterfaces())) {
     for (const address of addresses) {
       if (address.family === 'IPv4' && !address.internal) {
-        console.log('Corredores: http://' + address.address + ':' + port);
+        console.log('Formulário na rede local: http://' + address.address + ':' + port);
       }
     }
   }

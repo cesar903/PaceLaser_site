@@ -1,14 +1,17 @@
 # PaceLaser
 
+> **Publicado no Netlify:** os corredores abrem a URL pública com qualquer conexão à internet, inclusive 4G ou 5G. O notebook usa sua própria conexão para consultar a fila. O acesso pela mesma rede Wi-Fi vale apenas para o modo local sem publicação.
+
+
 Formulário para corredores e fila de gravação no notebook que roda o EZCAD. Uma instalação atende a uma corrida por vez.
 
-## Iniciar no Windows
+## Iniciar no Windows em modo local
 
 1. Instale o Node.js 22 ou superior e extraia o ZIP.
 2. No PowerShell, abra a pasta extraída e rode `Copy-Item .env.example .env`.
 3. Abra o `.env` e troque a senha de operador por uma senha de pelo menos 12 caracteres, sem espaços.
 4. Rode `npm start` (ou `npm.cmd start` no PowerShell se a execução de scripts estiver bloqueada).
-5. Abra `http://localhost:3000/operador` no notebook. Para os corredores, use o endereço com o IP do notebook que aparece no terminal. Os celulares e o notebook precisam estar na mesma rede, com comunicação entre os dispositivos. Se o Windows solicitar acesso de rede para o Node, permita na rede privada do evento. A aplicação foi configurada para uso em rede local.
+5. Abra `http://localhost:3000/operador` no notebook. Para os corredores, use o endereço com o IP do notebook que aparece no terminal. No modo local, os celulares e o notebook precisam compartilhar uma rede que permita a comunicação entre os dispositivos. Para acesso pela internet, siga a seção Publicar no Netlify com Supabase. Se o Windows solicitar acesso de rede para o Node, permita na rede privada do evento. A aplicação foi configurada para uso em rede local.
 
 ## Operação no evento
 
