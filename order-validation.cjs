@@ -4,7 +4,7 @@ function validate(data) {
   const name = String(data?.name ?? '').trim().normalize('NFC').replace(/ +/g, ' ');
   const bib = String(data?.bib ?? '').trim();
   let time = String(data?.time ?? '').trim();
-  if (!/^[\p{L}\p{M}][\p{L}\p{M} .’'-]{1,59}$/u.test(name)) throw new Error('Informe um nome de 2 a 60 caracteres.');
+  if (!/^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .’'-]{1,59}$/u.test(name)) throw new Error('Informe um nome de 2 a 60 caracteres.');
   if (!/^\d{1,8}$/.test(bib)) throw new Error('Informe um número de peito de até 8 dígitos.');
   if (/^\d{1,2}:[0-5]\d$/.test(time)) time = '00:' + time.padStart(5, '0');
   if (!/^\d{2}:[0-5]\d:[0-5]\d$/.test(time)) throw new Error('Use MM:SS ou HH:MM:SS para o tempo.');

@@ -15,7 +15,7 @@ Formulário para corredores e fila de gravação no notebook que roda o EZCAD. U
 
 ## Operação no evento
 
-O corredor preenche nome, número de peito e tempo. Ele pode digitar o tempo só com os números, como 4218 ou 012530. No painel, use **Novo pedido** para cadastrar por ele ou a busca para localizar nome ou número de peito.
+O corredor preenche nome, número de peito e tempo. Ele digita seis números no tempo, como 004218. O formulário aplica a máscara 00:42:18. No painel, use **Novo pedido** para cadastrar por ele ou a busca para localizar nome ou número de peito.
 
 1. Clique em **Laser** ao lado do pedido. Ele passa para **Na bancada** e seus dados são gravados em `data/medalha-atual.txt`.
 2. Confira os dados no EZCAD. O botão **Editar** na bancada corrige o pedido e atualiza o mesmo arquivo. **Copiar texto** está disponível caso o modelo precise receber o texto pelo campo de edição.

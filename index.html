@@ -76,9 +76,9 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <div class="fields">
 <label class="full">Nome para gravar<input name="name" autocomplete="name" required maxlength="60" placeholder="Ex.: Ana Souza"></label>
 <label>Número de peito<input name="bib" inputmode="numeric" pattern="[0-9]{1,8}" required maxlength="8" placeholder="Ex.: 042"></label>
-<label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" placeholder="Ex.: 42:18"></label>
+<label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" pattern="[0-9]{2}:[0-5][0-9]:[0-5][0-9]" placeholder="00:00:00" title="Use horas, minutos e segundos" aria-describedby="time-help"></label>
 </div>
-<p class="helper">Use minutos e segundos ou horas, minutos e segundos.</p>
+<p class="helper" id="time-help">Digite horas, minutos e segundos. Ex.: 00:42:18.</p>
 <div class="actions"><button class="wide" id="submit">Enviar para gravação</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
 </form>
 <section class="card done" id="success" hidden>
@@ -329,11 +329,22 @@ $('another').onclick = () => {
 };
 
 const timeField = form.elements.time;
-timeField.addEventListener('blur', () => {
-  const digits = timeField.value.trim();
-  if (/^\d{3,6}$/.test(digits)) {
-    timeField.value = digits.padStart(digits.length <= 4 ? 4 : 6, '0').match(/\d{2}/g).join(':');
+timeField.addEventListener('input', () => {
+  const value = timeField.value;
+  const caret = timeField.selectionStart ?? value.length;
+  const digitsBeforeCaret = value.slice(0, caret).replace(/\D/g, '').length;
+  const digits = value.replace(/\D/g, '').slice(0, 6);
+  const formatted = (digits.match(/\d{1,2}/g) || []).join(':');
+  if (formatted === value) return;
+
+  timeField.value = formatted;
+  let position = 0;
+  let remaining = digitsBeforeCaret;
+  while (remaining > 0 && position < formatted.length) {
+    if (formatted[position] !== ':') remaining--;
+    position++;
   }
+  timeField.setSelectionRange(position, position);
 });
 
 form.onsubmit = async event => {
