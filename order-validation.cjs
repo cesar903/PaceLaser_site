@@ -6,7 +6,13 @@ function validate(data) {
   let time = String(data?.time ?? '').trim();
   if (!/^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .’'-]{1,59}$/u.test(name)) throw new Error('Informe um nome de 2 a 60 caracteres.');
   if (!/^\d{1,8}$/.test(bib)) throw new Error('Informe um número de peito de até 8 dígitos.');
-  if (/^\d{1,2}:[0-5]\d$/.test(time)) time = '00:' + time.padStart(5, '0');
+  if (/^\d{1,6}$/.test(time)) {
+    time = time.padStart(6, '0').match(/\d{2}/g).join(':');
+  } else if (/^\d{1,2}:[0-5]\d$/.test(time)) {
+    time = '00:' + time.padStart(5, '0');
+  } else if (/^\d:[0-5]\d:[0-5]\d$/.test(time)) {
+    time = '0' + time;
+  }
   if (!/^\d{2}:[0-5]\d:[0-5]\d$/.test(time)) throw new Error('Use MM:SS ou HH:MM:SS para o tempo.');
   const distance = data?.distance;
   if (![5, 7, 10, 15, 21, 42].some(km => distance === km || distance === String(km))) {
