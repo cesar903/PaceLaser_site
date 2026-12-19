@@ -82,3 +82,13 @@ CLOUD_API_TOKEN=mesmo-token-configurado-no-netlify
 Reinicie com `npm start` e abra `http://localhost:3000/operador`. Faça um pedido pelo link do Netlify e confira se aparece no painel. Clique em **Laser** e confira o arquivo `data/medalha-atual.txt` no notebook. Se precisar repetir a gravação do arquivo, use **Reenviar ao EZCAD** na bancada. O QR Code deve apontar para a página inicial do Netlify.
 
 A fila online atende a uma corrida por vez. O número de peito é único na fila. Para usar outra corrida com numeração repetida, arquive os dados do evento anterior e reinicie a fila no Supabase antes de abrir novos pedidos. Para usar novamente a fila local, deixe `CLOUD_SITE_URL` vazia e reinicie o servidor.
+
+## Abrir no Windows com dois cliques
+
+Execute `PaceLaser.exe` na pasta do projeto. O aplicativo inicia o servidor em segundo plano e abre o painel no navegador. Se o servidor do PaceLaser já estiver em execução na porta configurada, o aplicativo usa essa instância. O Node.js 22 ou superior precisa estar instalado no notebook, e o executável usa o `.env` que fica ao lado dele.
+
+Mantenha a janela do PaceLaser Desktop aberta enquanto estiver operando. Fechar a janela encerra o servidor iniciado por ela. O launcher usa o mesmo painel e os mesmos caminhos de arquivo do modo `npm start`.
+
+### Atualizar uma instalação existente para incluir a distância
+
+Antes de publicar a versão com a distância, execute novamente `supabase/schema.sql` no SQL Editor. O script adiciona a coluna `distance` sem apagar os pedidos anteriores. Depois, envie a atualização ao GitHub, publique no Netlify e reinicie o PaceLaser Desktop. Pedidos anteriores continuam na fila e recebem uma distância quando você os edita.

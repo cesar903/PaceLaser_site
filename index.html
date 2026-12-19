@@ -54,6 +54,15 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 [data-theme="light"] .notice.error{color:#951b37}
 [data-theme="light"] .public-form .notice{background:#fce9ee}
 @media(max-width:500px){.header-actions{gap:7px}.header-actions .context{display:none}}
+.distance{margin:16px 0 0;padding:0;border:0;min-inline-size:0}
+.distance legend{font-size:.86rem;font-weight:700;margin-bottom:6px}
+.distance-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.distance-options label{position:relative;cursor:pointer}
+.distance-options input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
+.distance-options span{min-height:44px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:9px;color:var(--text)}
+.distance-options label:hover span{border-color:var(--purple)}
+.distance-options input:checked + span{background:var(--deep);border-color:var(--deep);color:#fff}
+.distance-options input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -79,6 +88,14 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" pattern="[0-9]{2}:[0-5][0-9]:[0-5][0-9]" placeholder="00:00:00" title="Use horas, minutos e segundos" aria-describedby="time-help"></label>
 </div>
 <p class="helper" id="time-help">Digite horas, minutos e segundos. Ex.: 00:42:18.</p>
+<fieldset class='distance'><legend>Distância percorrida</legend><div class='distance-options'>
+<label><input type="radio" name="distance" value="5" required><span>5 km</span></label>
+<label><input type="radio" name="distance" value="7" required><span>7 km</span></label>
+<label><input type="radio" name="distance" value="10" required><span>10 km</span></label>
+<label><input type="radio" name="distance" value="15" required><span>15 km</span></label>
+<label><input type="radio" name="distance" value="21" required><span>21 km</span></label>
+<label><input type="radio" name="distance" value="42" required><span>42 km</span></label>
+</div></fieldset>
 <div class="actions"><button class="wide" id="submit">Enviar para gravação</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
 </form>
 <section class="card done" id="success" hidden>
@@ -110,7 +127,7 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <h2 id="active-title">Na bancada</h2>
 <p class="helper" id="active-empty">Clique em Laser ao lado de um pedido para preparar a medalha no EZCAD.</p>
 <div id="active-details" hidden>
-<p class="medal" id="medal"></p>
+<p class="medal" id="medal"></p><p class="helper" id="active-distance" hidden></p>
 <p class="helper">Abra seu modelo no EZCAD e confira os dados antes de gravar.</p>
 <div class="actions"><button id="finish">Concluir medalha</button><button class="secondary" id="release">Voltar à fila</button></div>
 <div class="actions"><button class="quiet" id="edit-active">Editar</button><button class="quiet" id="resend">Reenviar ao EZCAD</button><button class="quiet" id="copy">Copiar texto</button></div>
@@ -138,7 +155,7 @@ themeToggle.onclick = () => {
 const operator = location.pathname.replace(/\/$/, '') === '/operador';
 const form = $('entry');
 $('hero').append($('page-heading'));
-const fields = ['name', 'bib', 'time'];
+const fields = ['name', 'bib', 'time', 'distance'];
 let password = '';
 let editing = null;
 let queue = [];
@@ -166,7 +183,7 @@ async function api(route, data) {
 function openEditor(entry) {
   editing = entry || null;
   form.reset();
-  if (entry) for (const field of fields) form.elements[field].value = entry[field];
+  if (entry) for (const field of fields) form.elements[field].value = entry[field] ?? '';
   $('form-title').textContent = entry ? 'Editar pedido' : 'Novo pedido';
   $('submit').textContent = entry ? 'Salvar alterações' : 'Adicionar à fila';
   form.hidden = false;
@@ -204,6 +221,8 @@ function render() {
   $('active').classList.toggle('active', Boolean(active));
   $('active-empty').hidden = Boolean(active);
   $('active-details').hidden = !active;
+  $('active-distance').hidden = !active?.distance;
+  $('active-distance').textContent = active?.distance ? 'Distância: ' + active.distance + ' km' : '';
   $('medal').textContent = active ? [active.name, 'TEMPO ' + active.time, 'PEITO ' + active.bib].join('\n') : '';
   $('resend').disabled = $('finish').disabled = $('release').disabled = $('edit-active').disabled = busy;
   const list = $('queue');
@@ -216,7 +235,7 @@ function render() {
     name.textContent = entry.name;
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.textContent = '#' + entry.bib + ' · ' + entry.time;
+    meta.textContent = ['#' + entry.bib, entry.time, entry.distance && entry.distance + ' km'].filter(Boolean).join(' · ');
     info.append(name, meta);
     const actions = document.createElement('div');
     actions.className = 'actions';

@@ -17,3 +17,7 @@ alter table public.pacelaser_orders enable row level security;
 revoke all on table public.pacelaser_orders from public, anon, authenticated;
 grant select, insert, update on table public.pacelaser_orders to service_role;
 
+
+-- Adds distance to new installations and to tables created by older versions.
+alter table public.pacelaser_orders
+  add column if not exists distance smallint check (distance in (5, 7, 10, 15, 21, 42));

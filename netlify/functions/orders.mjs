@@ -3,7 +3,7 @@ import validation from '../../order-validation.cjs';
 
 const { validate, demoPixKey } = validation;
 const table = '/rest/v1/pacelaser_orders';
-const columns = 'id,name,bib,time,status';
+const columns = 'id,name,bib,time,distance,status';
 
 function json(status, data) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -132,4 +132,3 @@ export default async function orders(request) {
     return json(503, { error: 'A fila está indisponível. Tente novamente.' });
   }
 }
-

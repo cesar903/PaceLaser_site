@@ -8,7 +8,11 @@ function validate(data) {
   if (!/^\d{1,8}$/.test(bib)) throw new Error('Informe um número de peito de até 8 dígitos.');
   if (/^\d{1,2}:[0-5]\d$/.test(time)) time = '00:' + time.padStart(5, '0');
   if (!/^\d{2}:[0-5]\d:[0-5]\d$/.test(time)) throw new Error('Use MM:SS ou HH:MM:SS para o tempo.');
-  return { name, bib, time };
+  const distance = data?.distance;
+  if (![5, 7, 10, 15, 21, 42].some(km => distance === km || distance === String(km))) {
+    throw new Error('Selecione a distância que você percorreu.');
+  }
+  return { name, bib, time, distance: Number(distance) };
 }
 
 module.exports = { validate, demoPixKey };
