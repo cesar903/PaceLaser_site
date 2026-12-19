@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
 using System.Text;
@@ -77,38 +78,129 @@ internal static class PaceLaserDesktop
         {
             this.folder = folder;
             Text = "PaceLaser Desktop";
-            ClientSize = new Size(490, 220);
+            Icon = System.Drawing.Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            ClientSize = new Size(526, 272);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
+            AutoScaleMode = AutoScaleMode.Dpi;
             Font = new Font("Segoe UI", 10);
-            BackColor = Color.FromArgb(24, 9, 30);
-            ForeColor = Color.White;
+            BackColor = Color.FromArgb(17, 12, 23);
+            ForeColor = Color.FromArgb(250, 246, 255);
 
-            Controls.Add(new Label { Text = "PaceLaser Desktop", Location = new Point(22, 18),
-                Size = new Size(444, 34), Font = new Font("Segoe UI", 19, FontStyle.Bold) });
-            status = new Label { Text = "Conectando o painel do operador…", Location = new Point(23, 65), Size = new Size(442, 66) };
-            Controls.Add(status);
+            Controls.Add(new Label {
+                Text = "PaceLaser",
+                Location = new Point(26, 21),
+                Size = new Size(464, 42),
+                Font = new Font("Segoe UI", 24, FontStyle.Bold)
+            });
+            Controls.Add(new Label {
+                Text = "Estação de gravação",
+                Location = new Point(28, 66),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(196, 177, 209)
+            });
 
-            start = AddButton("Iniciar novamente", 23, 142);
-            open = AddButton("Abrir painel", 178, 130);
-            var config = AddButton("Configuração", 321, 144);
+            var statusCard = new Panel {
+                Location = new Point(26, 103),
+                Size = new Size(474, 64),
+                BackColor = Color.FromArgb(28, 19, 38)
+            };
+            statusCard.Paint += delegate(object sender, PaintEventArgs args) {
+                args.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (var brush = new SolidBrush(Color.FromArgb(192, 141, 255)))
+                    args.Graphics.FillEllipse(brush, 15, 27, 8, 8);
+            };
+            status = new Label {
+                Text = "Conectando o painel do operador…",
+                Location = new Point(35, 8),
+                Size = new Size(424, 48),
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            statusCard.Controls.Add(status);
+            Controls.Add(statusCard);
+
+            open = AddButton("Abrir painel   →", 26, 176, true);
+            start = AddButton("Reiniciar acesso", 214, 139, false);
+            var config = AddButton("Configuração", 365, 135, false);
             open.Enabled = false;
+            AcceptButton = open;
             start.Click += async delegate { await StartPanel(); };
             open.Click += delegate { OpenPage(address); };
             config.Click += delegate { OpenConfig(); };
-            Controls.Add(new Label { Text = "Mantenha esta janela aberta durante a operação.", Location = new Point(23, 181), AutoSize = true });
+            Controls.Add(new Label {
+                Text = "Deixe esta janela aberta durante a gravação.",
+                Location = new Point(28, 238),
+                AutoSize = true,
+                ForeColor = Color.FromArgb(183, 164, 199),
+                Font = new Font("Segoe UI", 9)
+            });
             Shown += async delegate { await StartPanel(); };
             FormClosing += delegate { closing = true; StopOwnedServer(); };
         }
 
-        private Button AddButton(string text, int x, int width)
+        private Button AddButton(string text, int x, int width, bool primary)
         {
-            var button = new Button { Text = text, Location = new Point(x, 136), Size = new Size(width, 35),
-                FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(83, 9, 149), ForeColor = Color.White };
+            var button = new DesktopButton(primary) {
+                Text = text,
+                Location = new Point(x, 181),
+                Size = new Size(width, 45)
+            };
             Controls.Add(button);
             return button;
         }
+
+        private sealed class DesktopButton : Button
+        {
+            private readonly bool primary;
+            private bool hovered;
+            private bool pressed;
+
+            public DesktopButton(bool primary)
+            {
+                this.primary = primary;
+                FlatStyle = FlatStyle.Flat;
+                FlatAppearance.BorderSize = 0;
+                Font = new Font("Segoe UI", 10, FontStyle.Bold);
+                Cursor = Cursors.Hand;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
+            }
+
+            protected override void OnMouseEnter(EventArgs e) { base.OnMouseEnter(e); hovered = true; Invalidate(); }
+            protected override void OnMouseLeave(EventArgs e) { base.OnMouseLeave(e); hovered = pressed = false; Invalidate(); }
+            protected override void OnMouseDown(MouseEventArgs e) { base.OnMouseDown(e); pressed = e.Button == MouseButtons.Left; Invalidate(); }
+            protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); pressed = false; Invalidate(); }
+
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                e.Graphics.Clear(Parent.BackColor);
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Color fill = primary ? Color.FromArgb(121, 13, 195) : Color.FromArgb(33, 23, 44);
+                if (!Enabled) fill = Color.FromArgb(37, 29, 48);
+                else if (pressed) fill = primary ? Color.FromArgb(93, 13, 151) : Color.FromArgb(48, 33, 63);
+                else if (hovered) fill = primary ? Color.FromArgb(140, 26, 217) : Color.FromArgb(48, 33, 63);
+
+                var bounds = new Rectangle(1, 1, Width - 3, Height - 3);
+                const int diameter = 20;
+                using (var shape = new GraphicsPath())
+                using (var brush = new SolidBrush(fill))
+                using (var outline = new Pen(Focused && ShowFocusCues ? Color.FromArgb(209, 165, 255) : Color.FromArgb(68, 48, 84)))
+                {
+                    shape.AddArc(bounds.Left, bounds.Top, diameter, diameter, 180, 90);
+                    shape.AddArc(bounds.Right - diameter, bounds.Top, diameter, diameter, 270, 90);
+                    shape.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+                    shape.AddArc(bounds.Left, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+                    shape.CloseFigure();
+                    e.Graphics.FillPath(brush, shape);
+                    if (!primary || (Focused && ShowFocusCues)) e.Graphics.DrawPath(outline, shape);
+                }
+
+                Color text = Enabled ? Color.FromArgb(250, 246, 255) : Color.FromArgb(167, 150, 180);
+                TextRenderer.DrawText(e.Graphics, Text, Font, ClientRectangle, text,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            }
+        }
+
 
         private async Task StartPanel()
         {
