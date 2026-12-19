@@ -4,7 +4,7 @@ function validate(data) {
   const name = String(data?.name ?? '').trim().normalize('NFC').replace(/ +/g, ' ');
   const bib = String(data?.bib ?? '').trim();
   let time = String(data?.time ?? '').trim();
-  if (!/^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .’'-]{1,59}$/u.test(name)) throw new Error('Informe um nome de 2 a 60 caracteres.');
+  if (name && !/^[\p{L}\p{M}0-9][\p{L}\p{M}0-9 .’'-]{1,59}$/u.test(name)) throw new Error('Informe um nome de 2 a 60 caracteres.');
   if (!/^\d{1,8}$/.test(bib)) throw new Error('Informe um número de peito de até 8 dígitos.');
   if (/^\d{1,6}$/.test(time)) {
     time = time.padStart(6, '0').match(/\d{2}/g).join(':');
@@ -18,7 +18,13 @@ function validate(data) {
   if (![5, 7, 10, 15, 21, 42].some(km => distance === km || distance === String(km))) {
     throw new Error('Selecione a distância que você percorreu.');
   }
-  return { name, bib, time, distance: Number(distance) };
+  return { name: name || null, bib, time, distance: Number(distance) };
 }
 
-module.exports = { validate, demoPixKey };
+function medalText(entry) {
+  const time = entry.time.replace(/^00:/, '');
+  const result = entry.distance ? entry.distance + 'k ' + time : time;
+  return [entry.name, result].filter(Boolean).join('\r\n');
+}
+
+module.exports = { validate, demoPixKey, medalText };

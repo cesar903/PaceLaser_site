@@ -122,7 +122,8 @@ export default async function orders(request) {
         default:
           return json(400, { error: 'Ação inválida.' });
       }
-      const [entry] = await database('?id=eq.' + id + '&status=' + statusFilter + '&select=' + columns, 'PATCH', patch);
+      const distanceFilter = action === 'prepare' ? '&distance=not.is.null' : '';
+      const [entry] = await database('?id=eq.' + id + '&status=' + statusFilter + distanceFilter + '&select=' + columns, 'PATCH', patch);
       return entry ? json(200, { entry }) : json(409, { error: 'O pedido mudou de status. Confira a fila.' });
     }
     return json(405, { error: 'Método não permitido.' });

@@ -63,6 +63,8 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 .distance-options label:hover span{border-color:var(--purple)}
 .distance-options input:checked + span{background:var(--deep);border-color:var(--deep);color:#fff}
 .distance-options input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
+.name-option{display:flex;align-items:center;gap:8px;cursor:pointer}
+.name-option input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--action)}
 </style>
 </head>
 <body>
@@ -83,7 +85,8 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <form id="entry" class="card">
 <h2 id="form-title" hidden>Novo pedido</h2>
 <div class="fields">
-<label class="full">Nome para gravar<input name="name" autocomplete="name" required maxlength="60" placeholder="Ex.: Ana Souza"></label>
+<label class="full name-option"><input type="checkbox" id="engrave-name" checked> Gravar o nome na medalha</label>
+<label class="full" id="name-field">Nome para gravar<input name="name" autocomplete="name" required maxlength="60" placeholder="Ex.: Ana Souza"></label>
 <label>Número de peito<input name="bib" inputmode="numeric" pattern="[0-9]{1,8}" required maxlength="8" placeholder="Ex.: 042"></label>
 <label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" pattern="(?:[0-5]?[0-9]|[0-5]?[0-9]:[0-5][0-9]|[0-9]{1,2}:[0-5][0-9]:[0-5][0-9])" placeholder="00:00" title="Digite minutos e segundos ou horas, minutos e segundos" aria-describedby="time-help"></label>
 </div>
@@ -155,6 +158,13 @@ themeToggle.onclick = () => {
 const operator = location.pathname.replace(/\/$/, '') === '/operador';
 const form = $('entry');
 $('hero').append($('page-heading'));
+const nameChoice = $('engrave-name');
+function syncNameField() {
+  $('name-field').hidden = !nameChoice.checked;
+  form.elements.name.disabled = !nameChoice.checked;
+  form.elements.name.required = nameChoice.checked;
+}
+nameChoice.onchange = syncNameField;
 const fields = ['name', 'bib', 'time', 'distance'];
 let password = '';
 let editing = null;
@@ -183,18 +193,22 @@ async function api(route, data) {
 function openEditor(entry) {
   editing = entry || null;
   form.reset();
+  syncNameField();
   if (entry) {
     for (const field of fields) form.elements[field].value = entry[field] ?? '';
     form.elements.time.value = entry.time.replace(/^00:/, '');
+    nameChoice.checked = Boolean(entry.name);
   }
   $('form-title').textContent = entry ? 'Editar pedido' : 'Novo pedido';
   $('submit').textContent = entry ? 'Salvar alterações' : 'Adicionar à fila';
+  syncNameField();
   form.hidden = false;
-  form.elements.name.focus();
+  (nameChoice.checked ? form.elements.name : form.elements.bib).focus();
 }
 
 function closeEditor() {
   form.reset();
+  syncNameField();
   form.hidden = true;
   editing = null;
 }
@@ -226,25 +240,25 @@ function render() {
   $('active-details').hidden = !active;
   $('active-distance').hidden = !active?.distance;
   $('active-distance').textContent = active?.distance ? 'Distância: ' + active.distance + ' km' : '';
-  $('medal').textContent = active ? [active.name, 'TEMPO ' + active.time, 'PEITO ' + active.bib].join('\n') : '';
+  $('medal').textContent = active?.engraving ?? '';
   $('resend').disabled = $('finish').disabled = $('release').disabled = $('edit-active').disabled = busy;
   const list = $('queue');
   list.replaceChildren();
-  for (const entry of waiting.filter(item => fold(item.name + ' ' + item.bib).includes(search))) {
+  for (const entry of waiting.filter(item => fold((item.name || '') + ' ' + item.bib).includes(search))) {
     const row = document.createElement('article');
     row.className = 'row';
     const info = document.createElement('div');
     const name = document.createElement('strong');
-    name.textContent = entry.name;
+    name.textContent = entry.name || 'Sem nome na medalha';
     const meta = document.createElement('span');
     meta.className = 'meta';
-    meta.textContent = ['#' + entry.bib, entry.time, entry.distance && entry.distance + ' km'].filter(Boolean).join(' · ');
+    meta.textContent = ['#' + entry.bib, entry.time, entry.distance ? entry.distance + ' km' : 'Distância pendente'].filter(Boolean).join(' · ');
     info.append(name, meta);
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(
       actionButton('Editar', 'quiet', () => openEditor(entry), busy),
-      actionButton('Laser', '', () => act(entry.id, 'prepare', 'Pedido enviado ao arquivo do EZCAD.'), busy || Boolean(active))
+      actionButton('Laser', '', () => act(entry.id, 'prepare', 'Pedido enviado ao arquivo do EZCAD.'), busy || Boolean(active) || !entry.distance)
     );
     row.append(info, actions);
     list.append(row);
@@ -346,8 +360,9 @@ $('copy-pix').onclick = async () => {
 };
 $('another').onclick = () => {
   $('success').hidden = true;
+  syncNameField();
   form.hidden = false;
-  form.elements.name.focus();
+  (nameChoice.checked ? form.elements.name : form.elements.bib).focus();
 };
 
 const timeField = form.elements.time;
@@ -386,6 +401,7 @@ form.onsubmit = async event => {
     } else {
       $('receipt').textContent = 'Seu pedido para o número de peito ' + data.bib.trim() + ' entrou na fila de gravação.';
       form.reset();
+      syncNameField();
       form.hidden = true;
       $('pix-key').value = created.pix.key;
       $('pix-help').textContent = created.pix.demo

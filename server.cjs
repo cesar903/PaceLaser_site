@@ -10,7 +10,7 @@ if (!password || password.length < 12 || password === 'troque-esta-senha') {
 }
 const port = Number(process.env.PORT || 3000);
 const publicPort = Number(process.env.PUBLIC_PORT || 3001);
-const { validate, demoPixKey } = require('./order-validation.cjs');
+const { validate, demoPixKey, medalText } = require('./order-validation.cjs');
 const cloudSite = process.env.CLOUD_SITE_URL ? new URL(process.env.CLOUD_SITE_URL) : null;
 const cloudToken = process.env.CLOUD_API_TOKEN;
 if (cloudSite && (cloudSite.protocol !== 'https:' || cloudSite.username || cloudSite.password || !cloudToken || cloudToken.length < 32)) {
@@ -34,9 +34,7 @@ function save(next) {
   queue = next;
 }
 
-function medalText(entry) {
-  return [entry.name, 'TEMPO ' + entry.time, 'PEITO ' + entry.bib].join('\r\n');
-}
+
 
 function prepare(entry) {
   const target = path.join(folder, 'medalha-atual.txt');
@@ -96,6 +94,9 @@ async function forwardCloud(req, res, route) {
         return reply(res, 500, { error: 'Pedido na bancada online. Confira a pasta de dados e use Reenviar ao EZCAD.' });
       }
     }
+    if (upstream.ok && route === '/api/operador/fila') {
+      return reply(res, 200, result.map(entry => ({ ...entry, engraving: medalText(entry) })));
+    }
     return reply(res, upstream.status, result);
   } finally {
     if (actionRoute) cloudActionPending = false;
@@ -121,7 +122,7 @@ async function handleRequest(req, res) {
       (req.method === 'POST' && ['/api/pedidos', '/api/operador/pedidos', '/api/operador/acao'].includes(route));
     if (cloudSite && cloudRoute) return await forwardCloud(req, res, route);
     if (req.method === 'GET' && route === '/api/operador/fila') {
-      return reply(res, 200, queue);
+      return reply(res, 200, queue.map(entry => ({ ...entry, engraving: medalText(entry) })));
     }
     if (req.method === 'POST' && ['/api/pedidos', '/api/operador/pedidos'].includes(route)) {
       const data = validate(await readJson(req));
@@ -141,6 +142,7 @@ async function handleRequest(req, res) {
       const active = queue.find(item => item.status === 'ready');
       let updated;
       if (action === 'prepare' && entry.status !== 'done' && (!active || active.id === id)) {
+        if (!entry.distance) return reply(res, 409, { error: 'Informe a distância antes de preparar a medalha.' });
         prepare(entry);
         updated = { ...entry, status: 'ready' };
       } else if ((action === 'finish' || action === 'release') && entry.status === 'ready') {

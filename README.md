@@ -92,3 +92,9 @@ Mantenha a janela do PaceLaser Desktop aberta enquanto estiver operando. Fechar 
 ### Atualizar uma instalação existente para incluir a distância
 
 Antes de publicar a versão com a distância, execute novamente `supabase/schema.sql` no SQL Editor. O script adiciona a coluna `distance` sem apagar os pedidos anteriores. Depois, envie a atualização ao GitHub, publique no Netlify e reinicie o PaceLaser Desktop. Pedidos anteriores continuam na fila e recebem uma distância quando você os edita.
+
+### Modelo da medalha e nome opcional
+
+O corredor pode desmarcar **Gravar o nome na medalha**. Com nome, a primeira linha é o nome e a segunda traz a distância e o tempo, como `10k 22:20`. Sem nome, a gravação fica em uma única linha. O número de peito identifica o pedido na fila.
+
+Em uma instalação existente, execute novamente `supabase/schema.sql` antes de publicar esta versão para permitir pedidos sem nome. Para preparar pedidos antigos sem distância, preencha esse dado em **Editar**.
