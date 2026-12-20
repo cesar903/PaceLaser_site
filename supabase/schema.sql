@@ -20,6 +20,11 @@ grant select, insert, update on table public.pacelaser_orders to service_role;
 
 -- Adds distance to new installations and to tables created by older versions.
 alter table public.pacelaser_orders
-  add column if not exists distance smallint check (distance in (5, 7, 10, 15, 21, 42));
+  add column if not exists distance smallint;
+
+alter table public.pacelaser_orders
+  drop constraint if exists pacelaser_orders_distance_check,
+  add constraint pacelaser_orders_distance_check
+  check (distance in (5, 6, 7, 10, 15, 21, 42));
 
 alter table public.pacelaser_orders alter column name drop not null;
