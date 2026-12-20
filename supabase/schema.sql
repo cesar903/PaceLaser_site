@@ -8,7 +8,7 @@ create table if not exists public.pacelaser_orders (
 );
 
 create unique index if not exists pacelaser_one_ready
-  on public.pacelaser_orders (status) where status = 'ready';
+  on public.pacelaser_orders (status) where status = 'ready'; 
 
 create index if not exists pacelaser_queue_order
   on public.pacelaser_orders (created_at, id);
