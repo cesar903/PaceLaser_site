@@ -66,6 +66,14 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 .distance-options input:focus-visible + span{outline:3px solid var(--purple);outline-offset:2px}
 .name-option{display:flex;align-items:center;gap:8px;cursor:pointer}
 .name-option input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--action)}
+#name-field input{text-transform:uppercase}
+.review-dialog{width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;color:var(--text);padding:24px;box-shadow:0 18px 70px #0007}
+.review-dialog::backdrop{background:#10091ac0}
+.review-dialog dl{display:grid;grid-template-columns:minmax(100px,auto) minmax(0,1fr);gap:9px 16px;margin:20px 0;padding:14px;border:1px solid var(--edge);border-radius:12px}
+.review-dialog dt{color:var(--muted)}
+.review-dialog dd{margin:0;font-weight:650;overflow-wrap:anywhere;white-space:pre-wrap}
+.review-dialog .actions{justify-content:flex-end}
+@media(max-width:420px){.review-dialog{padding:16px}.review-dialog button{flex:1}}
 </style>
 </head>
 <body>
@@ -105,7 +113,7 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 </div>
 <label id="custom-distance-field" hidden>Distância em km<input name="customDistance" inputmode="decimal" placeholder="Ex.: 3,5" disabled></label>
 </fieldset>
-<div class="actions"><button class="wide" id="submit">Enviar para gravação</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
+<div class="actions"><button class="wide" id="submit">Revisar pedido</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
 </form>
 <section class="card done" id="success" hidden>
 <h2>Pedido recebido</h2>
@@ -146,6 +154,21 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 </div>
 </div>
 </main>
+<dialog class="card review-dialog" id="order-review" aria-labelledby="review-title">
+<form method="dialog">
+  <h2 id="review-title">Confirme esses dados</h2>
+  <dl>
+    <dt>Nome na medalha</dt><dd id="review-name"></dd>
+    <dt>Número de peito</dt><dd id="review-bib"></dd>
+    <dt>Tempo</dt><dd id="review-time"></dd>
+    <dt>Distância</dt><dd id="review-distance"></dd>
+  </dl>
+  <div class="actions">
+    <button class="secondary" type="submit" value="edit" autofocus>Voltar para editar</button>
+    <button type="submit" value="confirm" id="review-confirm">Confirmar e enviar</button>
+  </div>
+</form>
+</dialog>
 <script>
 const $ = id => document.getElementById(id);
 const themeToggle = $('theme-toggle');
@@ -226,7 +249,7 @@ function openEditor(entry) {
     }
   }
   $('form-title').textContent = entry ? 'Editar pedido' : 'Novo pedido';
-  $('submit').textContent = entry ? 'Salvar alterações' : 'Adicionar à fila';
+  $('submit').textContent = entry ? 'Revisar alterações' : 'Revisar pedido';
   syncNameField();
   syncDistanceField();
   form.hidden = false;
@@ -430,6 +453,20 @@ timeField.addEventListener('input', () => {
   timeField.setSelectionRange(position, position);
 });
 
+function reviewOrder(data, isEdit) {
+  const dialog = $('order-review');
+  $('review-name').textContent = data.name || 'Sem nome na medalha';
+  $('review-bib').textContent = data.bib.trim();
+  $('review-time').textContent = data.time.trim();
+  $('review-distance').textContent = data.distance.trim().replace('.', ',') + ' km';
+  $('review-confirm').textContent = isEdit ? 'Confirmar e salvar' : 'Confirmar e enviar';
+  dialog.returnValue = '';
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => resolve(dialog.returnValue === 'confirm'), { once: true });
+    dialog.showModal();
+  });
+}
+
 form.onsubmit = async event => {
   event.preventDefault();
   if (busy) return;
@@ -440,6 +477,13 @@ form.onsubmit = async event => {
     const data = Object.fromEntries(new FormData(form));
     if (data.distance === 'other') data.distance = data.customDistance;
     delete data.customDistance;
+    if (data.name !== undefined) {
+      data.name = data.name.normalize('NFC').trim().toUpperCase();
+    }
+    if (!await reviewOrder(data, Boolean(editing))) {
+      (nameChoice.checked ? form.elements.name : form.elements.bib).focus();
+      return;
+    }
     if (editing) await api('operador/acao', { id: editing.id, action: 'edit', data });
     const created = editing ? null : await api(operator ? 'operador/pedidos' : 'pedidos', data);
     if (operator) {
