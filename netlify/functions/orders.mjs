@@ -97,7 +97,12 @@ export default async function orders(request) {
       return json(200, queue);
     }
     if (request.method === 'POST' && operatorRoute === '/operator/acao') {
-      const { id, action, data } = body || {};
+      const { id, action, data, confirmed } = body || {};
+      if (action === 'reset') {
+        if (confirmed !== true) return json(400, { error: 'Confirme que deseja apagar toda a fila.' });
+        await database('?id=not.is.null', 'DELETE');
+        return json(200, { ok: true });
+      }
       if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(id || '')) {
         return json(400, { error: 'Pedido inválido.' });
       }

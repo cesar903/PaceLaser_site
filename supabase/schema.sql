@@ -1,6 +1,8 @@
+begin;
+
 create table if not exists public.pacelaser_orders (
   id uuid primary key default gen_random_uuid(),
-  name text check (char_length(name) between 2 and 60),
+  name text,
   bib text not null unique check (bib ~ '^[0-9]{1,8}$'),
   time text not null check (time ~ '^[0-9]{2}:[0-5][0-9]:[0-5][0-9]$'),
   status text not null default 'waiting' check (status in ('waiting', 'ready', 'done')),
@@ -15,16 +17,26 @@ create index if not exists pacelaser_queue_order
 
 alter table public.pacelaser_orders enable row level security;
 revoke all on table public.pacelaser_orders from public, anon, authenticated;
-grant select, insert, update on table public.pacelaser_orders to service_role;
+grant select, insert, update, delete on table public.pacelaser_orders to service_role;
 
-
--- Adds distance to new installations and to tables created by older versions.
+-- Migrate existing orders while preserving the records.
 alter table public.pacelaser_orders
-  add column if not exists distance smallint;
+  add column if not exists distance numeric;
 
 alter table public.pacelaser_orders
-  drop constraint if exists pacelaser_orders_distance_check,
+  drop constraint if exists pacelaser_orders_distance_check;
+
+alter table public.pacelaser_orders
+  alter column distance type numeric using distance::numeric;
+
+alter table public.pacelaser_orders
+  drop constraint if exists pacelaser_orders_name_check;
+
+alter table public.pacelaser_orders
+  alter column name drop not null;
+
+alter table public.pacelaser_orders
   add constraint pacelaser_orders_distance_check
-  check (distance in (5, 6, 7, 10, 15, 21, 42));
+  check (distance > 0 and distance < 'Infinity'::numeric);
 
-alter table public.pacelaser_orders alter column name drop not null;
+commit;

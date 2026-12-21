@@ -36,16 +36,31 @@ function save(next) {
 
 
 
-function prepare(entry) {
+function writeEngraving(text) {
   const target = path.join(folder, 'medalha-atual.txt');
   // UTF-16 LE com BOM preserva acentos em leitores de texto do Windows.
-  fs.writeFileSync(target + '.tmp', '\uFEFF' + medalText(entry) + '\r\n', 'utf16le');
+  fs.writeFileSync(target + '.tmp', '\uFEFF' + (text ? text + '\r\n' : ''), 'utf16le');
   fs.renameSync(target + '.tmp', target);
 }
 
 
 
+function prepare(entry) {
+  writeEngraving(medalText(entry));
+}
+
+function resetResult() {
+  try {
+    writeEngraving('');
+    return { ok: true };
+  } catch (error) {
+    console.error(error);
+    return { ok: true, warning: 'Fila apagada, mas o TXT do EZCAD ainda contém a gravação anterior.' };
+  }
+}
+
 async function readJson(req) {
+  req.setEncoding('utf8');
   let body = '';
   for await (const chunk of req) {
     body += chunk;
@@ -86,6 +101,9 @@ async function forwardCloud(req, res, route) {
       result = await upstream.json();
     } catch {
       return reply(res, 503, { error: 'Sem conexão com a fila online.' });
+    }
+    if (upstream.ok && actionRoute && input?.action === 'reset') {
+      return reply(res, 200, resetResult());
     }
     if (upstream.ok && actionRoute && result.entry?.status === 'ready') {
       try { prepare(result.entry); }
@@ -136,7 +154,12 @@ async function handleRequest(req, res) {
         : { ok: true });
     }
     if (req.method === 'POST' && route === '/api/operador/acao') {
-      const { id, action, data } = await readJson(req);
+      const { id, action, data, confirmed } = await readJson(req);
+      if (action === 'reset') {
+        if (confirmed !== true) return reply(res, 400, { error: 'Confirme que deseja apagar toda a fila.' });
+        save([]);
+        return reply(res, 200, resetResult());
+      }
       const entry = queue.find(item => item.id === id);
       if (!entry) return reply(res, 404, { error: 'Pedido não encontrado.' });
       const active = queue.find(item => item.status === 'ready');

@@ -57,6 +57,7 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 .distance{margin:16px 0 0;padding:0;border:0;min-inline-size:0}
 .distance legend{font-size:.86rem;font-weight:700;margin-bottom:6px}
 .distance-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#custom-distance-field{margin-top:10px}
 .distance-options label{position:relative;cursor:pointer}
 .distance-options input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
 .distance-options span{min-height:44px;display:grid;place-items:center;border:1px solid var(--edge);border-radius:9px;color:var(--text)}
@@ -76,7 +77,7 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <main id="main">
 <div id="public-layout" class="public-layout">
 <section id="hero" class="card hero"><div class="hero-shape" aria-hidden="true"></div></section>
-<div class="heading" id="page-heading"><div><h1 id="title">Personalize sua medalha</h1><p class="muted" id="intro">Informe os dados que você quer gravar.</p></div><button class="secondary" id="new" hidden>Novo pedido</button></div>
+<div class="heading" id="page-heading"><div><h1 id="title">Personalize sua medalha</h1><p class="muted" id="intro">Informe os dados que você quer gravar.</p></div><div class="actions"><button class="secondary" id="new" hidden>Novo pedido</button><button type="button" class="secondary" id="reset-queue" hidden>Apagar fila</button></div></div>
 <div class="public-form" id="public-form"><p class="notice" id="notice" role="status"></p>
 <form id="login" class="card" hidden>
 <label>Senha do operador<input name="password" type="password" autocomplete="current-password" required></label>
@@ -86,12 +87,13 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <h2 id="form-title" hidden>Novo pedido</h2>
 <div class="fields">
 <label class="full name-option"><input type="checkbox" id="engrave-name" checked> Gravar o nome na medalha</label>
-<label class="full" id="name-field">Nome para gravar<input name="name" autocomplete="name" required maxlength="60" placeholder="Ex.: Ana Souza"></label>
+<label class="full" id="name-field">Nome para gravar<input name="name" autocomplete="name" required placeholder="Ex.: Ana Souza"></label>
 <label>Número de peito<input name="bib" inputmode="numeric" pattern="[0-9]{1,8}" required maxlength="8" placeholder="Ex.: 042"></label>
 <label>Tempo de prova<input name="time" inputmode="numeric" required maxlength="8" pattern="(?:[0-5]?[0-9]|[0-5]?[0-9]:[0-5][0-9]|[0-9]{1,2}:[0-5][0-9]:[0-5][0-9])" placeholder="00:00" title="Digite minutos e segundos ou horas, minutos e segundos" aria-describedby="time-help"></label>
 </div>
 <p class="helper" id="time-help">Digite 4218 para 42:18 ou 12530 para 1:25:30.</p>
 <fieldset class='distance'><legend>Distância percorrida</legend><div class='distance-options'>
+<label><input type="radio" name="distance" value="2" required><span>2 km</span></label>
 <label><input type="radio" name="distance" value="5" required><span>5 km</span></label>
 <label><input type="radio" name="distance" value="6" required><span>6 km</span></label>
 <label><input type="radio" name="distance" value="7" required><span>7 km</span></label>
@@ -99,7 +101,10 @@ button{border:1px solid transparent;border-radius:10px;padding:10px 15px;min-hei
 <label><input type="radio" name="distance" value="15" required><span>15 km</span></label>
 <label><input type="radio" name="distance" value="21" required><span>21 km</span></label>
 <label><input type="radio" name="distance" value="42" required><span>42 km</span></label>
-</div></fieldset>
+<label><input type="radio" name="distance" value="other" required><span>Outro</span></label>
+</div>
+<label id="custom-distance-field" hidden>Distância em km<input name="customDistance" inputmode="decimal" placeholder="Ex.: 3,5" disabled></label>
+</fieldset>
 <div class="actions"><button class="wide" id="submit">Enviar para gravação</button><button class="secondary" type="button" id="cancel" hidden>Cancelar</button></div>
 </form>
 <section class="card done" id="success" hidden>
@@ -166,7 +171,21 @@ function syncNameField() {
   form.elements.name.required = nameChoice.checked;
 }
 nameChoice.onchange = syncNameField;
-const fields = ['name', 'bib', 'time', 'distance'];
+const fields = ['name', 'bib', 'time'];
+const distanceRadios = Array.from(form.elements.distance);
+const customDistance = form.elements.customDistance;
+function syncDistanceField() {
+  const custom = form.elements.distance.value === 'other';
+  $('custom-distance-field').hidden = !custom;
+  customDistance.disabled = !custom;
+  customDistance.required = custom;
+}
+for (const radio of distanceRadios) {
+  radio.addEventListener('change', () => {
+    syncDistanceField();
+    if (radio.checked && radio.value === 'other') customDistance.focus();
+  });
+}
 let password = '';
 let editing = null;
 let queue = [];
@@ -199,10 +218,17 @@ function openEditor(entry) {
     for (const field of fields) form.elements[field].value = entry[field] ?? '';
     form.elements.time.value = entry.time.replace(/^00:/, '');
     nameChoice.checked = Boolean(entry.name);
+    if (entry.distance != null) {
+      const distance = String(entry.distance);
+      const preset = distanceRadios.some(radio => radio.value === distance);
+      form.elements.distance.value = preset ? distance : 'other';
+      if (!preset) customDistance.value = distance.replace('.', ',');
+    }
   }
   $('form-title').textContent = entry ? 'Editar pedido' : 'Novo pedido';
   $('submit').textContent = entry ? 'Salvar alterações' : 'Adicionar à fila';
   syncNameField();
+  syncDistanceField();
   form.hidden = false;
   (nameChoice.checked ? form.elements.name : form.elements.bib).focus();
 }
@@ -210,6 +236,7 @@ function openEditor(entry) {
 function closeEditor() {
   form.reset();
   syncNameField();
+  syncDistanceField();
   form.hidden = true;
   editing = null;
 }
@@ -242,6 +269,7 @@ function render() {
   $('active-distance').hidden = !active?.distance;
   $('active-distance').textContent = active?.distance ? 'Distância: ' + active.distance + ' km' : '';
   $('medal').textContent = active?.engraving ?? '';
+  $('reset-queue').disabled = busy || !queue.length;
   $('resend').disabled = $('finish').disabled = $('release').disabled = $('edit-active').disabled = busy;
   const list = $('queue');
   list.replaceChildren();
@@ -317,7 +345,7 @@ if (operator) {
       await refresh();
       $('login').hidden = true;
       $('main').classList.remove('login-view');
-      $('new').hidden = $('metrics').hidden = $('dashboard').hidden = false;
+      $('new').hidden = $('reset-queue').hidden = $('metrics').hidden = $('dashboard').hidden = false;
       notify('');
       setInterval(() => {
         if (!busy) refresh().catch(error => notify(error.message, true));
@@ -329,6 +357,22 @@ if (operator) {
 
 $('new').onclick = () => openEditor(null);
 $('cancel').onclick = closeEditor;
+$('reset-queue').onclick = async () => {
+  if (busy || !queue.length || !confirm('Apagar todos os pedidos desta fila, inclusive os concluídos? Esta ação é permanente.')) return;
+  busy = true;
+  render();
+  try {
+    const result = await api('operador/acao', { action: 'reset', confirmed: true });
+    closeEditor();
+    await refresh();
+    notify(result.warning || 'Fila apagada.', Boolean(result.warning));
+  } catch (error) {
+    notify(error.message, true);
+  } finally {
+    busy = false;
+    render();
+  }
+};
 $('search').oninput = render;
 $('finish').onclick = () => act(active.id, 'finish', 'Medalha concluída.');
 $('release').onclick = () => act(active.id, 'release', 'Pedido devolvido à fila.');
@@ -362,6 +406,7 @@ $('copy-pix').onclick = async () => {
 $('another').onclick = () => {
   $('success').hidden = true;
   syncNameField();
+  syncDistanceField();
   form.hidden = false;
   (nameChoice.checked ? form.elements.name : form.elements.bib).focus();
 };
@@ -393,6 +438,8 @@ form.onsubmit = async event => {
   if (operator) render();
   try {
     const data = Object.fromEntries(new FormData(form));
+    if (data.distance === 'other') data.distance = data.customDistance;
+    delete data.customDistance;
     if (editing) await api('operador/acao', { id: editing.id, action: 'edit', data });
     const created = editing ? null : await api(operator ? 'operador/pedidos' : 'pedidos', data);
     if (operator) {
@@ -403,6 +450,7 @@ form.onsubmit = async event => {
       $('receipt').textContent = 'Seu pedido para o número de peito ' + data.bib.trim() + ' entrou na fila de gravação.';
       form.reset();
       syncNameField();
+      syncDistanceField();
       form.hidden = true;
       $('pix-key').value = created.pix.key;
       $('pix-help').textContent = created.pix.demo
